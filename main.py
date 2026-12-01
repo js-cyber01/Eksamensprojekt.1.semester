@@ -70,11 +70,11 @@ def parse_linux_log_line(connection, line):
     parts = line.strip().split()
 
     #Udtræk data fra linjen
-    date = parts[0]
-    time = parts[1]
-    hostname = parts[2]
-    process_id = parts[3]
-    message = " ".join(parts[4:])
+    date = parts[0] + " " + parts[1]
+    time = parts[2]
+    hostname = parts[3]
+    process_id = parts[4]
+    message = " ".join(parts[5:])
 
     #Indsætter data i SQLite
     connection.execute(
@@ -92,19 +92,18 @@ def parse_api_log_line(connection, line):
     parts = line.strip().split("|")
 
     # Udtræk data fra parts-listen
-    timestamp = parts[0]
-    client_id = parts[1]
-    source_ip = parts[2]
-    action = parts[3]
-    request_id = parts[4]
-    order_id = parts[5]
-    auth_status = parts[6]
-    result = parts[7]
+    timestamp = parts[0].split("=")[1]
+    client_id = parts[1].split("=")[1]
+    source_ip = parts[2].split("=")[1]
+    action = parts[3].split("=")[1]
+    request_id = parts[4].split("=")[1]
+    auth_status = parts[-2].split("=")[1]
+    result = parts[-1].split("=")[1]
 
     # Indsæt data i SQLite
     connection.execute(
-        "INSERT INTO api (timestamp, client_id, source_ip, action, request_id, order_id, auth_status, result) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (timestamp, client_id, source_ip, action, request_id, order_id, auth_status, result),
+        "INSERT INTO api (timestamp, client_id, source_ip, action, request_id, auth_status, result) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (timestamp, client_id, source_ip, action, request_id, auth_status, result),
     )
 
 #Opretter tabellen til linux-logfilerne, hvis den ikke allerede findes
@@ -125,7 +124,6 @@ connection.execute('''CREATE TABLE IF NOT EXISTS api (
     source_ip TEXT NOT NULL,
     action TEXT NOT NULL,
     request_id TEXT NOT NULL,
-    order_id TEXT NOT NULL,
     auth_status TEXT NOT NULL,
     result TEXT NOT NULL
 )''')
@@ -160,6 +158,32 @@ connection.commit()
 #Visualiserer antallet af behandlede loglinjer
 print("Antal Linux-loglinjer behandlet:", len(linux_log_lines) if linux_log_lines else 0)
 print("Antal API-loglinjer behandlet:", len(api_log_lines) if api_log_lines else 0)
+
+from tabulate import tabulate
+
+#Henter Linux-data fra databasen
+linux_log_lines = connection.execute(
+    "SELECT event_id, date, time, hostname, process_id, message FROM linux"
+).fetchall()
+
+#Henter API-data fra databasen
+api_log_lines = connection.execute(
+    "SELECT event_id, timestamp, client_id, source_ip, action, request_id, auth_status, result FROM api"
+).fetchall()
+
+#Definerer overskrifterne til Linux-tabellen
+linux_headers = ["event_id", "date", "time", "hostname", "process_id", "message"]
+
+#Definerer overskrifterne til API-tabellen
+api_headers = ["event_id", "timestamp", "client_id", "source_ip", "action", "request_id", "auth_status", "result"]
+
+#Viser Linux-dataene som en tabel
+print("\nLinux-logfiler:")
+print(tabulate(linux_log_lines, headers=linux_headers, tablefmt="grid"))
+
+#Viser API-dataene som en tabel
+print("\nAPI-logfiler:")
+print(tabulate(api_log_lines, headers=api_headers, tablefmt="grid"))
 
 #Lukker forbindelsen til databasen
 connection.close()
