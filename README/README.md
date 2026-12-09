@@ -52,7 +52,7 @@ Eksamensprojekt/
     └── database.db
 ```
 
-# Sådan kan programmet køres
+# Sådan køres programmet inkl. nødvendige biblioteker
 
 1. Åbn mappen "eksamensprojekt" i VS code
 2. Åbn terminalen i VS code eller anvende Windows Powershell
