@@ -91,14 +91,19 @@ def parse_api_log_line(connection, line):
     #Opdel linjen i dele baseret på pipe-tegnet
     parts = line.strip().split("|")
 
-    # Udtræk data fra parts-listen
+    #Udtrækker data fra parts-listen baseret på placering
     timestamp = parts[0].split("=")[1]
     client_id = parts[1].split("=")[1]
     source_ip = parts[2].split("=")[1]
     action = parts[3].split("=")[1]
     request_id = parts[4].split("=")[1]
-    auth_status = parts[-2].split("=")[1]
-    result = parts[-1].split("=")[1]
+
+    #Finder auth_status og result baseret på navn
+    for part in parts:
+        if part.startswith("auth_status="):
+            auth_status = part.split("=")[1]
+        if part.startswith("result="):
+            result = part.split("=")[1]
 
     # Indsæt data i SQLite
     connection.execute(
@@ -156,8 +161,8 @@ if api_log_lines is not None:
 connection.commit()
 
 #Visualiserer antallet af behandlede loglinjer
-print("Antal Linux-loglinjer behandlet:", len(linux_log_lines) if linux_log_lines else 0)
-print("Antal API-loglinjer behandlet:", len(api_log_lines) if api_log_lines else 0)
+print("Antal Linux-loglinjer behandlet:", len(linux_log_lines))
+print("Antal API-loglinjer behandlet:", len(api_log_lines))
 
 from tabulate import tabulate
 
@@ -184,6 +189,55 @@ print(tabulate(linux_log_lines, headers=linux_headers, tablefmt="grid"))
 #Viser API-dataene som en tabel
 print("\nAPI-logfiler:")
 print(tabulate(api_log_lines, headers=api_headers, tablefmt="grid"))
+
+#Henter Linux-hændelser fra databasens kolonne "message" for at analysere sikkerhedshændelser
+linux_events = connection.execute("SELECT message FROM linux").fetchall()
+
+#Henter API-hændelser fra databasen fra kolonnen "result" for at analysere sikkerhedshændelser
+api_events = connection.execute("SELECT result FROM api").fetchall()
+
+#Starter relavante linux tællerne på 0
+failed_ssh = 0
+unknown_users = 0
+failed_sudo = 0
+
+#Starter relevante API tællerne på 0
+authentication_failed = 0
+authorization_failed = 0
+rate_limit_exceeded = 0
+
+#Tæller sikkerhedshændelser i Linux-loggen
+for event in linux_events:
+    if "Failed password" in event[0]:
+        failed_ssh += 1
+
+    if "invalid user" in event[0].lower():
+        unknown_users += 1
+
+    if "authentication failure" in event[0]:
+        failed_sudo += 1
+
+#Tæller sikkerhedshændelser i API-loggen
+for event in api_events:
+    if event[0] == "AUTHENTICATION_FAILED":
+        authentication_failed += 1
+
+    if event[0] == "AUTHORIZATION_FAILED":
+        authorization_failed += 1
+
+    if event[0] == "RATE_LIMIT_EXCEEDED":
+        rate_limit_exceeded += 1
+
+#Viser sikkerhedsoverblikket
+print("\nSikkerhedsoverblik - Linux:")
+print("Mislykkede SSH-login:", failed_ssh)
+print("Loginforsøg med ukendte brugere:", unknown_users)
+print("Mislykkede sudo-autentificeringer:", failed_sudo)
+
+print("\nSikkerhedsoverblik - API:")
+print("AUTHENTICATION_FAILED:", authentication_failed)
+print("AUTHORIZATION_FAILED:", authorization_failed)
+print("RATE_LIMIT_EXCEEDED:", rate_limit_exceeded)
 
 #Lukker forbindelsen til databasen
 connection.close()
