@@ -8,12 +8,14 @@ Programmet kan analysere logfiler, undersøge og genkende log-formater, samt opr
 
 # Funktioner
 
+```
 Analysere logfiler
 Undersøge og genkende log-formater
 Oprette og gemme i SQLite database
 Samler logdata i tabeller
 Vise samlet overblik over logfiler
 Antal af relevante sikkerhedshændelser
+```
 
 # Sikkerhedshændelser
 
