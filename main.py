@@ -20,12 +20,12 @@ connection = sqlite3.connect(database_file)
 #Importerer regex-biblioteket til at matche loglinjer
 import re
 
-#Definerer regex-mønsteret til at matche linux-loglinjer
+#Opretter regex-mønsteret til at matche linux-loglinjer
 linux_pattern = re.compile(
    r"^[A-Z]{1}[a-z]{2} [0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} b2b-server01 [^:]+: [^\n]+$"
 )
 
-#Definerer regex-mønsteret til at matche API-loglinjer
+#Opretter regex-mønsteret til at matche API-loglinjer
 api_pattern = re.compile(
     r"^timestamp=[^|]+\|client_id=[^|]+\|source_ip=[^|]+\|action=[^|]+\|request_id=[^|]+\|(order_id=[^|]+\|)?(product_id=[^|]+\|)?(quantity=[^|]+\|)?auth_status=[^|]+\|result=[^|]+(\|reason=[^|]+)?$"
 )
@@ -176,10 +176,10 @@ api_log_lines = connection.execute(
     "SELECT event_id, timestamp, client_id, source_ip, action, request_id, auth_status, result FROM api"
 ).fetchall()
 
-#Definerer overskrifterne til Linux-tabellen
+#Opretter overskrifterne til Linux-tabellen
 linux_headers = ["event_id", "date", "time", "hostname", "process_id", "message"]
 
-#Definerer overskrifterne til API-tabellen
+#Opretter overskrifterne til API-tabellen
 api_headers = ["event_id", "timestamp", "client_id", "source_ip", "action", "request_id", "auth_status", "result"]
 
 #Viser Linux-dataene som en tabel
