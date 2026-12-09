@@ -14,7 +14,7 @@ Undersøge og genkende log-formater
 Oprette og gemme i SQLite database
 Samler logdata i tabeller
 Vise samlet overblik over logfiler
-Antal af relevante sikkerhedshændelser
+Vise antal af relevante sikkerhedshændelser
 ```
 
 # Sikkerhedshændelser
