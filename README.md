@@ -44,8 +44,7 @@ Projektmappen er opbygget efter denne struktur:
 ```
 Eksamensprojekt/
 │
-├── README/
-│   └── README.md
+├── README.md
 │
 ├── main.py
 │
