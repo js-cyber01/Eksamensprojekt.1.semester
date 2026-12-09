@@ -59,7 +59,7 @@ Eksamensprojekt/
 # Sådan køres programmet inkl. nødvendige biblioteker
 
 1. Åbn mappen "eksamensprojekt" i VS code
-2. Åbn terminalen i VS code eller anvende Windows Powershell
+2. Åbn terminalen i VS code eller anvend Windows Powershell
 3. Installer det nødvendige ikke-standard bibliotek Tabulate version: 0.10.0
 
 ```
