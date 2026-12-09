@@ -58,6 +58,8 @@ Eksamensprojekt/
 2. Åbn terminalen i VS code eller anvende Windows Powershell
 3. Installer det nødvendige ikke-standard bibliotek Tabulate version: 0.10.0
 
+```
     pip install tabulate==0.10.0
+```
 
 4. Start programmet gennem terminalen med "python main.py"
