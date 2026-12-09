@@ -19,17 +19,21 @@ Antal af relevante sikkerhedshændelser
 
 Det udviklede program undersøger følgende:
 
-# Linux logfiler
+Linux logfiler
 
+```
 Antal mislykkede SSH-logins
 Antal loginforsøg med ukendte brugere
 Antal mislykkede sudo-logins
+```
 
-# API logfiler
+API logfiler
 
+```
 Antal AUTHENTICATION_FAILED
 Antal AUTHORIZATION_FAILED
 Antal RATE_LIMIT_EXCEEDED
+```
 
 # Projektets struktur
 
