@@ -2,7 +2,7 @@
 
 # Beskrivelse
 
-Projektet er udviklet som en del af CSOE26 1. semesters eksamensprojekt.
+Projektet er udviklet af Jonathan Lykke Schiøth, Kiyan Rohanimanesh & Peter Knudsen som en del af CSOE26 1. semesters eksamensprojekt.
 
 Programmet kan analysere logfiler, undersøge og genkende log-formater, samt oprette og gemme i SQLite database og hertil vise et overblik over logfilernes data og sikkerhedshændelserne.
 
@@ -35,6 +35,7 @@ Antal RATE_LIMIT_EXCEEDED
 
 Projektmappen er opbygget efter denne struktur:
 
+```
 Eksamensprojekt/
 │
 ├── main.py
@@ -45,6 +46,7 @@ Eksamensprojekt/
 │
 └── database/
     └── database.db
+```
 
 # Sådan kan programmet køres
 
